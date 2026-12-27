@@ -1,1 +1,8 @@
 .next*
+.git
+node_modules
+.env
+.env.*
+!.env.example
+*.pem
+.notion-api-lock

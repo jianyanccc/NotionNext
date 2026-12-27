@@ -2,7 +2,8 @@
  * @jest-environment node
  */
 
-import { adjustPageProperties } from '@/lib/db/notion/getPageProperties'
+import getPageProperties, { adjustPageProperties } from '@/lib/db/notion/getPageProperties'
+import { getTextContent } from 'notion-utils'
 
 jest.mock('notion-utils', () => ({
   getDateValue: jest.fn(),
@@ -47,4 +48,31 @@ describe('adjustPageProperties', () => {
     expect(plainPage.slug).toBe('a-book')
     expect(plainPage.href).toBe('/a-book')
   })
+})
+
+
+describe('Jianyan Personal BLOG publication safety', () => {
+  beforeEach(() => {
+    getTextContent.mockImplementation(value =>
+      (value || []).map(item => item[0]).join('')
+    )
+  })
+
+  it.each([['Published', 'Published'], ['Invisible', 'Draft'], ['Draft', 'Draft']])(
+    'maps Notion status %s to %s before building the public catalog',
+    async (status, expected) => {
+      const schema = {
+        t: { name: 'title', type: 'title' },
+        s: { name: 'status', type: 'select' },
+        p: { name: 'type', type: 'select' }
+      }
+      const value = {
+        properties: { t: [['Example']], s: [[status]], p: [['Post']] },
+        created_time: 1700000000000,
+        last_edited_time: 1700000000000
+      }
+      const result = await getPageProperties('example', value, schema, null, [])
+      expect(result.status).toBe(expected)
+    }
+  )
 })
