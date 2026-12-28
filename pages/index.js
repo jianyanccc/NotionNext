@@ -69,6 +69,13 @@ export async function getStaticProps(req) {
     page => page.type === 'Post' && page.status === 'Published'
   )
 
+  // Keep the last working deployment / ISR page on a failed catalog refresh.
+  if (process.env.VERCEL_ENV === 'production' && !props.posts?.length) {
+    throw new Error(
+      'No published posts found. Check NOTION_PAGE_ID and Notion read access.'
+    )
+  }
+
   // 处理分页
   const POST_LIST_STYLE = siteConfig(
     'POST_LIST_STYLE',

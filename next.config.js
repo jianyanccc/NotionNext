@@ -195,6 +195,9 @@ function getOutput() {
 }
 
 const nextConfig = {
+  ...(process.env.CODEX_PREVIEW_HOST
+    ? { allowedDevOrigins: [process.env.CODEX_PREVIEW_HOST] }
+    : {}),
   eslint: {
     ignoreDuringBuilds: true
   },
